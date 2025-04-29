@@ -1,0 +1,49 @@
+stages:
+  - compile
+  - test
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+
+# Cache 
+cache:
+  paths:
+    - .m2/repository/
+    - service-python/__pycache__/
+
+# Java Service - Compilation
+compile-java:
+  stage: compile
+  image: maven:3.9-eclipse-temurin-17
+  before_script:
+    - echo "Compiling Java service..."
+  script:
+    - cd service-java
+    - mvn compile
+  artifacts:
+    paths:
+      - service-java/target/
+
+# Java Service - Testing
+test-java:
+  stage: test
+  image: maven:3.9-eclipse-temurin-17
+  before_script:
+    - echo "Testing Java service..."
+  script:
+    - cd service-java
+    - mvn test
+  dependencies:
+    - compile-java
+
+# Python Service - Testing
+test-python:
+  stage: test
+  image: python:3.13-alpine
+  before_script:
+    - echo "Testing Python service..."
+    - cd service-python
+    - pip install -r requirements.txt
+  script:
+    - cd service-python
+    - python test_app.py
