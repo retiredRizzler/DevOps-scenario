@@ -56,6 +56,7 @@ test-python:
 build-images:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: tcp://docker:2375
   stage: build
   image: docker:24.0.5
   services:
