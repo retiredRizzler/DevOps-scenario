@@ -60,8 +60,10 @@ build-images:
     - name: docker:24.0.5-dind
       alias: docker
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_HOST: tcp://docker:2375
   before_script:
+    - docker info
     - echo "Building Docker images..."
   script:
     - unset DOCKER_HOST
