@@ -57,9 +57,9 @@ build-images:
   variables:
     DOCKER_TLS_CERTDIR: "/certs"
   stage: build
-  image: docker:20.10.16
+  image: docker:24.0.5
   services:
-    - docker:20.10.16-dind
+    - docker:24.0.5-dind
   before_script:
     - echo "Building Docker images..."
   script:
