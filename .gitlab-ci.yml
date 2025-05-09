@@ -1,13 +1,10 @@
 stages:
   - compile
   - test
-  - build
-  - deploy
+  - build-and-deploy
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-  
-  
 
 # Cache
 cache:
@@ -29,7 +26,7 @@ compile-java:
       - service-java/target/
     expire_in: 1h
 
-# Java Service - Testin
+# Java Service - Testing
 test-java:
   stage: test
   image: maven:3.9-eclipse-temurin-17
@@ -52,61 +49,42 @@ test-python:
   script:
     - python test_app.py
 
-# Build Docker images
-build-images:
-  variables:
-    DOCKER_TLS_CERTDIR: "/certs"
-    DOCKER_HOST: tcp://docker:2375
-  stage: build
-  image: docker:24.0.5
-  services:
-    - docker:24.0.5-dind
-  before_script:
-    - echo "Building Docker images..."
-  script:
-    - docker build -t service-java:latest ./service-java
-    - docker build -t service-python:latest ./service-python
-    - docker save service-java:latest -o service-java.tar
-    - docker save service-python:latest -o service-python.tar
-  artifacts:
-    paths:
-      - service-java.tar
-      - service-python.tar
-    expire_in: 1h
-  
-
-# Deploy to Azure
-deploy:
-  stage: deploy
+# Build and Deploy
+build-and-deploy:
+  stage: build-and-deploy
   image: hashicorp/terraform:latest
   before_script:
-    - echo "Deploying to Azure..."
+    - echo "Building and deploying services..."
     # Installation des outils nécessaires
-    - apk add --no-cache docker py3-pip
+    - apk add --no-cache docker python3 py3-pip
     - pip3 install azure-cli
   script:
+    # Build Docker images
+    - docker build -t service-java:latest ./service-java
+    - docker build -t service-python:latest ./service-python
+    
+    # Initialiser et appliquer Terraform
     - terraform init
     - terraform apply -auto-approve
     
     # Récupérer l'URL ACR depuis les outputs de Terraform
     - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
     
-    - docker load -i service-java.tar
-    - docker load -i service-python.tar
-    
+    # Login à Azure avec Service Principal
     - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     
+    # Login au Container Registry
     - az acr login --name $(echo $ACR_LOGIN_SERVER | cut -d'.' -f1)
     
+    # Tag et push des images Docker
     - docker tag service-java:latest $ACR_LOGIN_SERVER/service-java:latest
     - docker tag service-python:latest $ACR_LOGIN_SERVER/service-python:latest
     - docker push $ACR_LOGIN_SERVER/service-java:latest
     - docker push $ACR_LOGIN_SERVER/service-python:latest
     
+    # Afficher les URLs des applications déployées
     - echo "Java Service URL -> $(terraform output -raw java_app_url)"
     - echo "Python Service URL -> $(terraform output -raw python_app_url)"
     - echo "Java Proxy URL -> $(terraform output -raw java_proxy_url)"
-  dependencies:
-    - build-images
   only:
     - main
