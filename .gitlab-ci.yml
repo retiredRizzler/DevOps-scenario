@@ -1,11 +1,15 @@
 stages:
   - compile
   - test
+  - build
+  - deploy
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  DOCKER_TLS_CERTDIR: "/certs"
+  
 
-# Cache 
+# Cache
 cache:
   paths:
     - .m2/repository/
@@ -24,6 +28,7 @@ compile-java:
     paths:
       - service-java/target/
     expire_in: 1h
+
 # Java Service - Testing
 test-java:
   stage: test
@@ -46,3 +51,58 @@ test-python:
     - pip install -r requirements.txt
   script:
     - python test_app.py
+
+# Build Docker images
+build-images:
+  stage: build
+  image: docker:20.10.16
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Building Docker images..."
+  script:
+    - docker build -t service-java:latest ./service-java
+    - docker build -t service-python:latest ./service-python
+    - docker save service-java:latest -o service-java.tar
+    - docker save service-python:latest -o service-python.tar
+  artifacts:
+    paths:
+      - service-java.tar
+      - service-python.tar
+    expire_in: 1h
+
+# Deploy to Azure
+deploy:
+  stage: deploy
+  image: hashicorp/terraform:latest
+  before_script:
+    - echo "Deploying to Azure..."
+    # Installation des outils nécessaires
+    - apk add --no-cache docker py3-pip
+    - pip3 install azure-cli
+  script:
+    - terraform init
+    - terraform apply -auto-approve
+    
+    # Récupérer l'URL ACR depuis les outputs de Terraform
+    - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
+    
+    - docker load -i service-java.tar
+    - docker load -i service-python.tar
+    
+    - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
+    
+    - az acr login --name $(echo $ACR_LOGIN_SERVER | cut -d'.' -f1)
+    
+    - docker tag service-java:latest $ACR_LOGIN_SERVER/service-java:latest
+    - docker tag service-python:latest $ACR_LOGIN_SERVER/service-python:latest
+    - docker push $ACR_LOGIN_SERVER/service-java:latest
+    - docker push $ACR_LOGIN_SERVER/service-python:latest
+    
+    - echo "Java Service URL: $(terraform output -raw java_app_url)"
+    - echo "Python Service URL: $(terraform output -raw python_app_url)"
+    - echo "Java Proxy URL: $(terraform output -raw java_proxy_url)"
+  dependencies:
+    - build-images
+  only:
+    - main
