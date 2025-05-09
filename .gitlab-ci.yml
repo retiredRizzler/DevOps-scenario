@@ -6,7 +6,7 @@ stages:
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
-  DOCKER_TLS_CERTDIR: "/certs"
+  
   
 
 # Cache
@@ -54,10 +54,12 @@ test-python:
 
 # Build Docker images
 build-images:
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
   stage: build
-  image: docker:20.10.16
+  image: docker:24.0.5
   services:
-    - docker:20.10.16-dind
+    - docker:24.0.5-dind
   before_script:
     - echo "Building Docker images..."
   script:
@@ -70,6 +72,7 @@ build-images:
       - service-java.tar
       - service-python.tar
     expire_in: 1h
+  
 
 # Deploy to Azure
 deploy:
