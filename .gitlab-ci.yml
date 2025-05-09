@@ -59,11 +59,11 @@ build-images:
   services:
     - docker:24.0.5-dind
   variables:
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_HOST: "unix:///runner/services/docker/docker.sock"
   before_script:
-    - docker info
     - echo "Building Docker images..."
   script:
+    - docker version
     - docker build -t service-java:latest ./service-java
     - docker build -t service-python:latest ./service-python
     - docker save service-java:latest -o service-java.tar
