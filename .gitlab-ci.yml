@@ -60,7 +60,7 @@ build-images:
     - name: docker:24.0.5-dind
       alias: docker
   variables:
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
   before_script:
     - echo "Building Docker images..."
   script:
