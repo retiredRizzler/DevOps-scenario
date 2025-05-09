@@ -39,9 +39,7 @@
 # Scénario DevOps : partie 2
 
 ## Pipeline CI
-
 Le projet inclut un pipeline CI qui s'exécute automatiquement à chaque push dans le dépôt GitLab. Ce pipeline:
-
 1. Compile l'application Java
 2. Exécute les tests pour les deux services
 
@@ -51,9 +49,73 @@ stages:
   - compile
   - test
 ```
-
 Le pipeline est configuré dans le fichier `.gitlab-ci.yml` à la racine du projet.
 
 ## Accès aux résultats des tests
-
 Les résultats des tests sont disponibles dans l'interface GitLab CI/CD après chaque exécution du pipeline.
+
+# Scénario DevOps : partie 3
+
+## Déploiement sur Azure avec Terraform
+
+### Prérequis
+- Terraform installé localement
+- Azure CLI installé
+- Un service principal Azure configuré pour l'authentification
+
+### Structure du dossier Terraform
+```
+terraform/
+├── main.tf            # Configuration principale des ressources Azure
+├── variables.tf       # Définition des variables Terraform
+├── outputs.tf         # Sorties après déploiement
+└── providers.tf       # Configuration du provider Azure
+```
+
+### Déploiement de l'infrastructure
+```bash
+# Naviguer vers le dossier Terraform
+cd terraform
+
+# Initialiser Terraform
+terraform init
+
+# Voir les changements planifiés
+terraform plan
+
+# Appliquer les changements
+terraform apply
+```
+
+### Déploiement des images Docker sur Azure Container Registry
+Une fois l'infrastructure créée, déployez vos images Docker :
+
+```bash
+# Se connecter au registre de conteneurs Azure
+az acr login --name [NOM_ACR]
+
+# Tagger les images
+docker tag scenario/service-java [NOM_ACR].azurecr.io/scenario/service-java:latest
+docker tag scenario/service-python [NOM_ACR].azurecr.io/scenario/service-python:latest
+
+# Pousser les images
+docker push [NOM_ACR].azurecr.io/scenario/service-java:latest
+docker push [NOM_ACR].azurecr.io/scenario/service-python:latest
+```
+
+### Vérification du déploiement
+Après le déploiement, vous pouvez accéder à votre application via l'URL fournie dans les sorties Terraform :
+
+```bash
+# Afficher les sorties Terraform
+terraform output java_proxy_url
+```
+
+Vérifiez que la route `/proxy` du service Java affiche correctement "Hello from Flask!" si le service Python est accessible.
+
+### Nettoyage des ressources
+Pour éviter des frais inutiles sur Azure, n'oubliez pas de détruire l'infrastructure quand vous avez terminé :
+
+```bash
+terraform destroy
+```
