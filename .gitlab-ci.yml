@@ -23,7 +23,7 @@ compile-java:
   artifacts:
     paths:
       - service-java/target/
-
+    expire_in: 1h
 # Java Service - Testing
 test-java:
   stage: test
