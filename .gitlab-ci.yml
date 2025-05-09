@@ -99,9 +99,9 @@ deploy:
     - docker push $ACR_LOGIN_SERVER/service-java:latest
     - docker push $ACR_LOGIN_SERVER/service-python:latest
     
-    - echo "Java Service URL: $(terraform output -raw java_app_url)"
-    - echo "Python Service URL: $(terraform output -raw python_app_url)"
-    - echo "Java Proxy URL: $(terraform output -raw java_proxy_url)"
+    - echo "Java Service URL -> $(terraform output -raw java_app_url)"
+    - echo "Python Service URL -> $(terraform output -raw python_app_url)"
+    - echo "Java Proxy URL -> $(terraform output -raw java_proxy_url)"
   dependencies:
     - build-images
   only:
