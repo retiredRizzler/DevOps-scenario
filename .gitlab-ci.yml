@@ -64,6 +64,7 @@ build-images:
   before_script:
     - echo "Building Docker images..."
   script:
+    - unset DOCKER_HOST
     - docker build -t service-java:latest ./service-java
     - docker build -t service-python:latest ./service-python
     - docker save service-java:latest -o service-java.tar
