@@ -66,8 +66,6 @@ build-images:
     - docker version
     - docker build -t service-java:latest ./service-java
     - docker build -t service-python:latest ./service-python
-    - docker save service-java:latest -o service-java.tar
-    - docker save service-python:latest -o service-python.tar
   artifacts:
     paths:
       - service-java.tar
@@ -89,9 +87,6 @@ deploy:
     
     # Récupérer l'URL ACR depuis les outputs de Terraform
     - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
-    
-    - docker load -i service-java.tar
-    - docker load -i service-python.tar
     
     - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     
