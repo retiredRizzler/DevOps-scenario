@@ -76,10 +76,8 @@ deploy:
   before_script:
     - echo "Deploying to Azure..."
     # Installation des outils nécessaires
-    - apk add --no-cache docker py3-pip
-    - apk add gcc musl-dev python3-dev libffi-dev openssl-dev cargo make
-    - pip install --upgrade pip
-    - pip install azure-cli
+    - apk add --no-cache docker python3 py3-pip
+    - apk add --no-cache azure-cli
   script:
     - terraform init
     - terraform apply -auto-approve
