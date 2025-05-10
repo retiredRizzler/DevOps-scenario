@@ -70,11 +70,14 @@ build-images:
 # Deploy to Azure
 deploy:
   stage: deploy
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""] 
   before_script:
     - echo "Deploying to Azure..."
     # Installation des outils nécessaires
     - apk add --no-cache docker py3-pip
+    - pip install --upgrade pip
     - pip3 install azure-cli
   script:
     - terraform init
