@@ -70,16 +70,23 @@ build-images:
 # Deploy to Azure
 deploy:
   stage: deploy
-  image: 
-    name: hashicorp/terraform:latest
-    entrypoint: [""] 
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  variables:
+    DOCKER_TLS_CERTDIR: "/certs"
+    TERRAFORM_VERSION: "1.11.4" 
   before_script:
     - echo "Deploying to Azure..."
     # Install necessary tools
-    - apk add py3-pip 
-    - apk add gcc musl-dev python3-dev libffi-dev openssl-dev cargo make
+    - apk add --no-cache curl unzip python3 py3-pip python3-dev libffi-dev openssl-dev gcc musl-dev make
     
-    # Create and activate a virtual environment
+    # Install Terraform
+    - curl -LO https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+    - unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip
+    - mv terraform /usr/local/bin/
+    - terraform --version
+    
     - python3 -m venv /tmp/venv
     - source /tmp/venv/bin/activate
     
@@ -87,14 +94,13 @@ deploy:
     - pip install --upgrade pip
     - pip install azure-cli
   script:
+    - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - cd ./terraform
     - terraform init
     - terraform apply -auto-approve
     
     # Get ACR URL from Terraform outputs
     - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
-    
-    - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     
     - az acr login --name $(echo $ACR_LOGIN_SERVER | cut -d'.' -f1)
     
