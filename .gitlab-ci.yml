@@ -67,7 +67,7 @@ build-images:
     - docker build -t service-java:latest ./service-java
     - docker build -t service-python:latest ./service-python
 
-# Deploy to Azur
+# Deploy to Azure
 deploy:
   stage: deploy
   image: 
@@ -75,16 +75,22 @@ deploy:
     entrypoint: [""] 
   before_script:
     - echo "Deploying to Azure..."
-  script:
-    # Installation des outils nécessaires
-    - apk add py3-pip
+    # Install necessary tools
+    - apk add py3-pip python3-venv
     - apk add gcc musl-dev python3-dev libffi-dev openssl-dev cargo make
+    
+    # Create and activate a virtual environment
+    - python3 -m venv /tmp/venv
+    - source /tmp/venv/bin/activate
+    
+    # Now pip operations will work in the virtual environment
     - pip install --upgrade pip
     - pip install azure-cli
+  script:
     - terraform init
     - terraform apply -auto-approve
     
-    # Récupérer l'URL ACR depuis les outputs de Terraform
+    # Get ACR URL from Terraform outputs
     - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
     
     - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
