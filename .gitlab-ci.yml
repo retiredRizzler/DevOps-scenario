@@ -75,10 +75,12 @@ deploy:
     entrypoint: [""] 
   before_script:
     - echo "Deploying to Azure..."
-    # Installation des outils nécessaires
-    - apk add --no-cache docker python3 py3-pip
-    - apk add --no-cache azure-cli
   script:
+    # Installation des outils nécessaires
+    - apk add py3-pip
+    - apk add gcc musl-dev python3-dev libffi-dev openssl-dev cargo make
+    - pip install --upgrade pip
+    - pip install azure-cli
     - terraform init
     - terraform apply -auto-approve
     
