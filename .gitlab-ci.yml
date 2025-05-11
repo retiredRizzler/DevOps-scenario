@@ -67,7 +67,7 @@ build-images:
     - docker build -t service-java:latest ./service-java
     - docker build -t service-python:latest ./service-python
 
-# Deploy to Azure
+# Deploy to Azur
 deploy:
   stage: deploy
   image: 
