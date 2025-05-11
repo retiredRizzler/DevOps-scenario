@@ -77,12 +77,9 @@ deploy:
     DOCKER_TLS_CERTDIR: "/certs"
     TERRAFORM_VERSION: "1.11.4" 
   before_script:
-    - echo "Deploying to Azure..."
     # Install necessary tools
     - apk add py3-pip
-    - apk add curl unzip python3-dev libffi-dev openssl-dev gcc musl-dev make
-    
-    # Install Terraform
+    - apk add curl unzip python3-dev libffi-dev openssl-dev gcc musl-dev make  
     - curl -LO https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
     - unzip -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip -d /tmp
     - mv /tmp/terraform /usr/local/bin/
@@ -93,6 +90,7 @@ deploy:
     
     - pip install --upgrade pip
     - pip install azure-cli
+    - echo "Deploying to Azure..."
   script:
     - az login --service-principal --username $ARM_CLIENT_ID --password $ARM_CLIENT_SECRET --tenant $ARM_TENANT_ID
     - cd ./terraform
