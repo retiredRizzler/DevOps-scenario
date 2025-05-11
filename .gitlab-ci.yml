@@ -87,6 +87,7 @@ deploy:
     - pip install --upgrade pip
     - pip install azure-cli
   script:
+    - cd ./terraform
     - terraform init
     - terraform apply -auto-approve
     
