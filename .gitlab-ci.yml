@@ -79,7 +79,8 @@ deploy:
   before_script:
     - echo "Deploying to Azure..."
     # Install necessary tools
-    - apk add --no-cache curl unzip python3 py3-pip python3-dev libffi-dev openssl-dev gcc musl-dev make
+    - apk add py3-pip
+    - apk add curl unzip python3-dev libffi-dev openssl-dev gcc musl-dev make
     
     # Install Terraform
     - curl -LO https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
@@ -90,7 +91,6 @@ deploy:
     - python3 -m venv /tmp/venv
     - source /tmp/venv/bin/activate
     
-    # Now pip operations will work in the virtual environment
     - pip install --upgrade pip
     - pip install azure-cli
   script:
