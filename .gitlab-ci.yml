@@ -84,8 +84,8 @@ deploy:
     
     # Install Terraform
     - curl -LO https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip
-    - unzip terraform_${TERRAFORM_VERSION}_linux_amd64.zip
-    - mv terraform /usr/local/bin/
+    - unzip -o terraform_${TERRAFORM_VERSION}_linux_amd64.zip -d /tmp
+    - mv /tmp/terraform /usr/local/bin/
     - terraform --version
     
     - python3 -m venv /tmp/venv
