@@ -12,7 +12,7 @@ variables:
 # Cache
 cache:
   paths:
-    - .m2/repository/
+    - service-java/.m2/repository/
     - service-python/__pycache__/
 
 # Java Service - Compilation
@@ -64,8 +64,8 @@ build-images:
     - echo "Building Docker images..."
   script:
     - docker version
-    - docker build -t service-java:latest ./service-java
-    - docker build -t service-python:latest ./service-python
+    - docker build -t service-java-ESI:latest ./service-java #Q12
+    - docker build -t service-python-ESI:latest ./service-python #Q12
 
 # Deploy to Azure
 deploy:
@@ -102,10 +102,10 @@ deploy:
     
     - az acr login --name $(echo $ACR_LOGIN_SERVER | cut -d'.' -f1)
     
-    - docker tag service-java:latest $ACR_LOGIN_SERVER/service-java:latest
-    - docker tag service-python:latest $ACR_LOGIN_SERVER/service-python:latest
-    - docker push $ACR_LOGIN_SERVER/service-java:latest
-    - docker push $ACR_LOGIN_SERVER/service-python:latest
+    - docker tag service-java-ESI:latest $ACR_LOGIN_SERVER/service-java-ESI:latest #Q12
+    - docker tag service-python-ESI:latest $ACR_LOGIN_SERVER/service-python-ESI:latest #Q12
+    - docker push $ACR_LOGIN_SERVER/service-java-ESI:latest #Q12
+    - docker push $ACR_LOGIN_SERVER/service-python-ESI:latest #Q12
     
     - echo "Java Service URL -> $(terraform output -raw java_app_url)"
     - echo "Python Service URL -> $(terraform output -raw python_app_url)"
