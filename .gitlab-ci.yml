@@ -3,7 +3,6 @@ stages:
   - test
   - build
   - deploy
-  - deploy-alwaysdata
 
 variables:
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
@@ -15,34 +14,6 @@ cache:
   paths:
     - .m2/repository/
     - service-python/__pycache__/
-
-# Déploiement manuel sur AlwaysData
-deploy-to-alwaysdata:
-  stage: deploy-alwaysdata
-  image: python:3.13-alpine
-  environment:
-    name: alwaysdata
-    url: https://rayan-58923.alwaysdata.net
-  when: manual
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANC
-  before_script:
-    - apk add openssh-client
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - ssh-keyscan -H ssh-$ALWAYSDATA_ACCOUNT.alwaysdata.net >> ~/.ssh/known_hosts
-  script:
-    # Copier les fichiers de l'application avec scp
-    - scp -r service-python/* $ALWAYSDATA_ACCOUNT@ssh-$ALWAYSDATA_ACCOUNT.alwaysdata.net:/home/$ALWAYSDATA_ACCOUNT/www/python_app/
-    
-    # Installer les dépendances sur le serveur
-    - ssh $ALWAYSDATA_ACCOUNT@ssh-$ALWAYSDATA_ACCOUNT.alwaysdata.net "cd /home/$ALWAYSDATA_ACCOUNT/www/python_app && pip install --user -r requirements.txt"
-    
-    # Configurer l'application dans l'interface d'administration d'AlwaysData
-    - echo "Application déployée avec succès sur AlwaysData"
-    - echo "URL -> https://rayan-58923.alwaysdata.net"
 
 # Java Service - Compilation
 compile-java:
