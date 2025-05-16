@@ -20,11 +20,12 @@ cache:
 deploy-to-alwaysdata:
   stage: deploy-alwaysdata
   image: python:3.13-alpine
-  when: manual  # Configuration pour exécution manuelle uniquement
+  environment:
+    name: production
+    url: https://rayan-58923.alwaysdata.net
+  when: manual
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
-      allow_failure: true
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANC
   before_script:
     - apk add openssh-client
     - mkdir -p ~/.ssh
