@@ -21,7 +21,7 @@ deploy-to-alwaysdata:
   stage: deploy-alwaysdata
   image: python:3.13-alpine
   environment:
-    name: production
+    name: alwaysdata
     url: https://rayan-58923.alwaysdata.net
   when: manual
   rules:
