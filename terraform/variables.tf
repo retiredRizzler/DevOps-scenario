@@ -43,13 +43,13 @@ variable "python_app_name" {
 variable "java_docker_image" {
   description = "Docker image name for Java service"
   type        = string
-  default     = "scenario/service-java"
+  default     = "service-java"
 }
 
 variable "python_docker_image" {
   description = "Docker image name for Python service"
   type        = string
-  default     = "scenario/service-python"
+  default     = "service-python"
 }
 
 variable "java_app_port" {
