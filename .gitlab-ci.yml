@@ -21,9 +21,6 @@ deploy-to-alwaysdata:
   stage: deploy-alwaysdata
   image: python:3.13-alpine
   when: manual  # Configuration pour exécution manuelle uniquement
-  environment:
-    name: alwaysdata
-    url: https://rayan-58923.alwaysdata.net
   before_script:
     - apk add openssh-client
     - mkdir -p ~/.ssh
