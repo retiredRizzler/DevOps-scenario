@@ -97,7 +97,7 @@ deploy:
     - terraform init
     - terraform apply -auto-approve
     
-    # Get ACR URL from Terraform outputs
+    # Get ACR URL from Terraform output
     - export ACR_LOGIN_SERVER=$(terraform output -raw container_registry_login_server)
     
     - az acr login --name $(echo $ACR_LOGIN_SERVER | cut -d'.' -f1)
