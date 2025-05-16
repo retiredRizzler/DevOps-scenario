@@ -43,13 +43,13 @@ variable "python_app_name" {
 variable "java_docker_image" {
   description = "Docker image name for Java service"
   type        = string
-  default     = "service-java-ESI"
+  default     = "service-java-esi"
 }
 
 variable "python_docker_image" {
   description = "Docker image name for Python service"
   type        = string
-  default     = "service-python-ESI"
+  default     = "service-python-esi"
 }
 
 variable "java_app_port" {
