@@ -38,8 +38,6 @@ deploy-to-alwaysdata:
     # Configurer l'application dans l'interface d'administration d'AlwaysData
     - echo "Application déployée avec succès sur AlwaysData"
     - echo "URL -> https://rayan-58923.alwaysdata.net"
-  only:
-    - main
 
 # Java Service - Compilation
 compile-java:
