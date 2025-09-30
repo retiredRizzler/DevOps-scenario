@@ -1,8 +1,10 @@
-# Scénario DevOps : partie 1
-## Prérequis
+# DevOps Scenario: Part 1
+
+## Prerequisites
 - Docker
 - Docker Compose
-## Structure du projet
+
+## Project Structure
 ```
 ├── service-java/
 │   ├── src/
@@ -15,94 +17,131 @@
 ├── docker-compose.yml
 └── .gitlab-ci.yml
 ```
-## Installation et lancement
-1. Clonez ce dépôt:
+
+## Installation and Startup
+
+1. Clone this repository:
    ```bash
-   git clone [URL-du-dépôt]
-   cd [nom-du-dépôt]
+   git clone [repository-URL]
+   cd [repository-name]
    ```
-2. Construisez les images Docker:
+
+2. Build the Docker images:
    ```bash
    docker build -t scenario/service-java ./service-java
    docker build -t scenario/service-python ./service-python
    ```
-3. Lancez les services avec Docker Compose:
+
+3. Launch the services with Docker Compose:
    ```bash
    docker-compose up -d
    ```
-4. Accédez au service principal:
+
+4. Access the main service:
    - http://localhost:8080/proxy
 
-# Scénario DevOps : partie 2
-## Pipeline CI
-Le projet inclut un pipeline CI qui s'exécute automatiquement à chaque push dans le dépôt GitLab. Ce pipeline:
-1. Compile l'application Java
-2. Exécute les tests pour les deux services
-## Structure du pipeline
+# DevOps Scenario: Part 2
+
+## CI Pipeline
+
+The project includes a CI pipeline that runs automatically with every push to the GitLab repository. This pipeline:
+
+1. Compiles the Java application
+2. Executes tests for both services
+
+## Pipeline Structure
+
 ```
 stages:
   - compile
   - test
 ```
-Le pipeline est configuré dans le fichier `.gitlab-ci.yml` à la racine du projet.
-## Accès aux résultats des tests
-Les résultats des tests sont disponibles dans l'interface GitLab CI/CD après chaque exécution du pipeline.
 
-# Scénario DevOps : partie 3
-## Déploiement sur Azure avec Terraform
-### Prérequis
-- Terraform installé localement
-- Azure CLI installé
-- Un service principal Azure configuré pour l'authentification
-### Structure du dossier Terraform
+The pipeline is configured in the `.gitlab-ci.yml` file at the project root.
+
+## Accessing Test Results
+
+Test results are available in the GitLab CI/CD interface after each pipeline execution.
+
+# DevOps Scenario: Part 3
+
+## Deployment on Azure with Terraform
+
+### Prerequisites
+- Terraform installed locally
+- Azure CLI installed
+- An Azure service principal configured for authentication
+
+### Terraform Folder Structure
+
 ```
 terraform/
-├── main.tf            # Configuration principale des ressources Azure
-├── variables.tf       # Définition des variables Terraform
-├── outputs.tf         # Sorties après déploiement
-└── providers.tf       # Configuration du provider Azure
+├── main.tf            # Main Azure resource configuration
+├── variables.tf       # Terraform variable definitions
+├── outputs.tf         # Post-deployment outputs
+└── providers.tf       # Azure provider configuration
 ```
-### Déploiement de l'infrastructure
+
+### Infrastructure Deployment
+
 ```bash
-# Naviguer vers le dossier Terraform
+# Navigate to the Terraform folder
 cd terraform
-# Initialiser Terraform
+
+# Initialize Terraform
 terraform init
-# Voir les changements planifiés
+
+# View planned changes
 terraform plan
-# Appliquer les changements
+
+# Apply changes
 terraform apply
 ```
-### Déploiement des images Docker sur Azure Container Registry
-Une fois l'infrastructure créée, déployez vos images Docker :
+
+### Deploying Docker Images to Azure Container Registry
+
+Once the infrastructure is created, deploy your Docker images:
+
 ```bash
-# Se connecter au registre de conteneurs Azure
-az acr login --name [NOM_ACR]
-# Tagger les images
-docker tag scenario/service-java [NOM_ACR].azurecr.io/scenario/service-java:latest
-docker tag scenario/service-python [NOM_ACR].azurecr.io/scenario/service-python:latest
-# Pousser les images
-docker push [NOM_ACR].azurecr.io/scenario/service-java:latest
-docker push [NOM_ACR].azurecr.io/scenario/service-python:latest
+# Log in to Azure Container Registry
+az acr login --name [ACR_NAME]
+
+# Tag the images
+docker tag scenario/service-java [ACR_NAME].azurecr.io/scenario/service-java:latest
+docker tag scenario/service-python [ACR_NAME].azurecr.io/scenario/service-python:latest
+
+# Push the images
+docker push [ACR_NAME].azurecr.io/scenario/service-java:latest
+docker push [ACR_NAME].azurecr.io/scenario/service-python:latest
 ```
-### Vérification du déploiement
-Après le déploiement, vous pouvez accéder à votre application via l'URL fournie dans les sorties Terraform :
+
+### Deployment Verification
+
+After deployment, you can access your application via the URL provided in the Terraform outputs:
+
 ```bash
-# Afficher les sorties Terraform
+# Display Terraform outputs
 terraform output java_proxy_url
 ```
-Vérifiez que la route `/proxy` du service Java affiche correctement "Hello from Flask!" si le service Python est accessible.
-### Nettoyage des ressources
-Pour éviter des frais inutiles sur Azure, n'oubliez pas de détruire l'infrastructure quand vous avez terminé :
+
+Verify that the `/proxy` route of the Java service correctly displays "Hello from Flask!" if the Python service is accessible.
+
+### Resource Cleanup
+
+To avoid unnecessary charges on Azure, remember to destroy the infrastructure when you're done:
+
 ```bash
 terraform destroy
 ```
 
-# Scénario DevOps : partie 4
-## Automatisation du déploiement via le pipeline CI/CD
-Le pipeline a été modifié pour inclure automatiquement la construction des images Docker et leur déploiement sur l'infrastructure Azure.
+# DevOps Scenario: Part 4
 
-### Structure complète du pipeline
+## CI/CD Pipeline Deployment Automation
+
+The pipeline has been modified to automatically include Docker image building and deployment to Azure infrastructure.
+
+### Complete Pipeline Structure
+
 ```
 stages:
   - compile
@@ -111,19 +150,23 @@ stages:
   - deploy
 ```
 
-### Jobs de déploiement
-Le pipeline inclut désormais les étapes supplémentaires suivantes:
-1. Construction des images Docker
-2. Push des images vers Azure Container Registry
-3. Déploiement des services sur l'infrastructure Azure
+### Deployment Jobs
 
-### Configuration requise
-Pour que le pipeline puisse se connecter et déployer sur Azure, les variables d'environnement suivantes doivent être configurées dans GitLab CI/CD:
+The pipeline now includes the following additional steps:
+
+1. Docker image building
+2. Pushing images to Azure Container Registry
+3. Deploying services to Azure infrastructure
+
+### Required Configuration
+
+For the pipeline to connect and deploy to Azure, the following environment variables must be configured in GitLab CI/CD:
+
 - `AZURE_CLIENT_ID`
 - `AZURE_CLIENT_SECRET`
 - `AZURE_TENANT_ID`
 - `AZURE_SUBSCRIPTION_ID`
 
-### Accès au déploiement
-Une fois le pipeline terminé avec succès, l'application est automatiquement déployée et accessible via l'URL fournie dans les sorties du job de déploiement.
+### Accessing the Deployment
 
+Once the pipeline completes successfully, the application is automatically deployed and accessible via the URL provided in the deployment job outputs.
